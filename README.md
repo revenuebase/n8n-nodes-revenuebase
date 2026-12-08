@@ -35,6 +35,8 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 - **Resolve** — Match a company name (and optionally domain or website) to a verified RevenueBase record and return firmographic data.
 - **Discover** — Search for companies using a keyword or natural-language description. Returns up to 2,000 results ranked by similarity score.
 
+Both company operations return a single item containing a `companies` array by default. Enable **Split Into Items** to emit one item per company so downstream nodes (CRM, Google Sheets, etc.) process each record without an extra *Split Out* node.
+
 ### User
 - **Get Credits** — Return the number of validation credits remaining on the account.
 - **Rotate API Key** — Generate a new API key and immediately invalidate the previous one.

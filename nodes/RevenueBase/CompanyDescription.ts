@@ -204,4 +204,18 @@ export const companyFields: INodeProperties[] = [
 			},
 		],
 	},
+	{
+		displayName: 'Split Into Items',
+		name: 'splitIntoItems',
+		type: 'boolean',
+		default: false,
+		description:
+			'Whether to output one item per matched company instead of a single item that contains the full companies array',
+		displayOptions: {
+			show: {
+				resource: ['company'],
+				operation: ['resolve', 'discover'],
+			},
+		},
+	},
 ];

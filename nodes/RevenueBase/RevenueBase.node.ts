@@ -16,6 +16,17 @@ import { userOperations } from './UserDescription';
 
 const BASE_URL = 'https://api.revenuebase.ai';
 
+/**
+ * RevenueBase returns `{ companies: Company[] }` for resolve and discover.
+ * When the caller opts in, emit one n8n item per company; otherwise leave the
+ * response untouched (backwards compatible).
+ */
+export function splitCompanies(responseData: IDataObject | IDataObject[]): IDataObject | IDataObject[] {
+	if (Array.isArray(responseData)) return responseData;
+	const companies = responseData.companies;
+	return Array.isArray(companies) ? (companies as IDataObject[]) : responseData;
+}
+
 export class RevenueBase implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'RevenueBase',
@@ -317,6 +328,13 @@ export class RevenueBase implements INodeType {
 							options,
 						);
 					}
+				}
+
+				if (
+					resource === 'company' &&
+					(this.getNodeParameter('splitIntoItems', i, false) as boolean)
+				) {
+					responseData = splitCompanies(responseData);
 				}
 
 				const executionData = this.helpers.constructExecutionMetaData(
