@@ -13,6 +13,7 @@ import { companyFields, companyOperations } from './CompanyDescription';
 import { emailBatchFields, emailBatchOperations } from './EmailBatchDescription';
 import { emailFields, emailOperations } from './EmailDescription';
 import { userOperations } from './UserDescription';
+import { revenueBaseApiRequest } from './GenericFunctions';
 
 const BASE_URL = 'https://api.revenuebase.ai';
 
@@ -102,11 +103,7 @@ export class RevenueBase implements INodeType {
 							body: { email },
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					}
 				}
 
@@ -142,11 +139,7 @@ export class RevenueBase implements INodeType {
 							body,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							uploadOptions,
-						);
+						responseData = await revenueBaseApiRequest.call(this, uploadOptions);
 					} else if (operation === 'getStatus') {
 						const processId = this.getNodeParameter('processId', i) as string;
 
@@ -155,22 +148,14 @@ export class RevenueBase implements INodeType {
 							url: `${BASE_URL}/v2/jobs/${parseInt(processId, 10)}`,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					} else if (operation === 'getMany') {
 						const options: IHttpRequestOptions = {
 							method: 'GET',
 							url: `${BASE_URL}/v2/jobs`,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					} else if (operation === 'download') {
 						const processId = this.getNodeParameter('processId', i) as string;
 						const outputDataFieldName = this.getNodeParameter(
@@ -184,11 +169,7 @@ export class RevenueBase implements INodeType {
 							encoding: 'arraybuffer',
 							returnFullResponse: true,
 						};
-						const fullResponse = (await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						)) as { headers: Record<string, string>; body: Buffer };
+						const fullResponse = (await revenueBaseApiRequest.call(this, options)) as { headers: Record<string, string>; body: Buffer };
 
 						// Derive filename from Content-Disposition header if present
 						const disposition = fullResponse.headers['content-disposition'] ?? '';
@@ -218,11 +199,7 @@ export class RevenueBase implements INodeType {
 							url: `${BASE_URL}/v2/jobs/${parseInt(processId, 10)}/cancel`,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					}
 				}
 
@@ -254,11 +231,7 @@ export class RevenueBase implements INodeType {
 							body,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					} else if (operation === 'discover') {
 						const keyword = this.getNodeParameter('keyword', i) as string;
 						const resultCount = this.getNodeParameter('result_count', i) as number;
@@ -284,11 +257,7 @@ export class RevenueBase implements INodeType {
 							body,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					}
 				}
 
@@ -300,22 +269,14 @@ export class RevenueBase implements INodeType {
 							url: `${BASE_URL}/v2/account/balance`,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					} else if (operation === 'rotateApiKey') {
 						const options: IHttpRequestOptions = {
 							method: 'POST',
 							url: `${BASE_URL}/v2/account/api-keys/rotate`,
 							json: true,
 						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						responseData = await revenueBaseApiRequest.call(this, options);
 					}
 				}
 

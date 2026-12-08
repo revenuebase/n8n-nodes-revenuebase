@@ -71,6 +71,10 @@ Use **Company → Discover** to build targeted account lists from a keyword or I
 
 The **User → Rotate API Key** operation immediately invalidates your current key. Update the n8n credential with the new key before making any further requests.
 
+### Rate limits
+
+RevenueBase limits `POST /v2/email/verify` to 1 request/second per user and the company routes to 10 requests/second (shared across your API keys). When the API answers `429 Too Many Requests`, the node waits (honouring `Retry-After` / `X-RateLimit-Reset` when present, otherwise backing off 1, 2, 4, 8, 16 s) and retries the same item up to 5 times before failing. Items that already succeeded are not re-sent. See the [rate limit documentation](https://docs.revenuebase.ai/api-reference/v2/rate-limits).
+
 ## Resources
 
 * [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
