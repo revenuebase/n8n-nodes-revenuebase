@@ -32,7 +32,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 - **Cancel** — Cancel a queued or in-progress batch job.
 
 ### Company
-- **Resolve** — Match a company name (and optionally domain or website) to a verified RevenueBase record and return firmographic data.
+- **Resolve** — Look up a company by its exact name and return firmographic data.
 - **Discover** — Search for companies using a keyword or natural-language description. Returns up to 2,000 results ranked by similarity score.
 
 ### User
