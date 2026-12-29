@@ -7,9 +7,11 @@ import type {
 	INodeTypeDescription,
 	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError, NodeConnectionTypes } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError, NodeConnectionTypes } from 'n8n-workflow';
 
 import { companyFields, companyOperations } from './CompanyDescription';
+import { buildDiscoverBody, buildResolveBody } from './CompanySearch';
+import type { CompanyLocation } from './CompanySearch';
 import { emailBatchFields, emailBatchOperations } from './EmailBatchDescription';
 import { emailFields, emailOperations } from './EmailDescription';
 import { userOperations } from './UserDescription';
@@ -228,68 +230,42 @@ export class RevenueBase implements INodeType {
 
 				// ── Company ────────────────────────────────────────────────
 				else if (resource === 'company') {
+					let body: IDataObject = {};
+
 					if (operation === 'resolve') {
 						const companyName = this.getNodeParameter('name', i) as string;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as {
-							result_count?: number;
-							headquarters_country?: string;
-							headquarters_state?: string;
-							headquarters_city?: string;
-							headquarters_street?: string;
-							headquarters_zip?: string;
-						};
-
-						const body: Record<string, unknown> = { company_name: companyName };
-						if (additionalFields.result_count) body.result_count = additionalFields.result_count;
-						if (additionalFields.headquarters_country) body.headquarters_country = additionalFields.headquarters_country;
-						if (additionalFields.headquarters_state) body.headquarters_state = additionalFields.headquarters_state;
-						if (additionalFields.headquarters_city) body.headquarters_city = additionalFields.headquarters_city;
-						if (additionalFields.headquarters_street) body.headquarters_street = additionalFields.headquarters_street;
-						if (additionalFields.headquarters_zip) body.headquarters_zip = additionalFields.headquarters_zip;
-
-						const options: IHttpRequestOptions = {
-							method: 'POST',
-							url: `${BASE_URL}/v2/organization/resolve`,
-							headers: { 'Content-Type': 'application/json' },
-							body,
-							json: true,
-						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
-						);
+						const { result_count: resultCount, ...location } = this.getNodeParameter(
+							'additionalFields',
+							i,
+						) as CompanyLocation & { result_count?: number };
+						body = buildResolveBody(companyName, resultCount || 3, location);
 					} else if (operation === 'discover') {
 						const keyword = this.getNodeParameter('keyword', i) as string;
 						const resultCount = this.getNodeParameter('result_count', i) as number;
-						const additionalFields = this.getNodeParameter('additionalFields', i) as {
-							headquarters_country?: string;
-							headquarters_state?: string;
-							headquarters_city?: string;
-							headquarters_street?: string;
-							headquarters_zip?: string;
-						};
+						const location = this.getNodeParameter('additionalFields', i) as CompanyLocation;
+						body = buildDiscoverBody(keyword, resultCount, location);
+					}
 
-						const body: Record<string, unknown> = { keyword, result_count: resultCount };
-						if (additionalFields.headquarters_country) body.headquarters_country = additionalFields.headquarters_country;
-						if (additionalFields.headquarters_state) body.headquarters_state = additionalFields.headquarters_state;
-						if (additionalFields.headquarters_city) body.headquarters_city = additionalFields.headquarters_city;
-						if (additionalFields.headquarters_street) body.headquarters_street = additionalFields.headquarters_street;
-						if (additionalFields.headquarters_zip) body.headquarters_zip = additionalFields.headquarters_zip;
-
-						const options: IHttpRequestOptions = {
-							method: 'POST',
-							url: `${BASE_URL}/v2/organization/discover`,
-							headers: { 'Content-Type': 'application/json' },
-							body,
-							json: true,
-						};
-						responseData = await this.helpers.httpRequestWithAuthentication.call(
-							this,
-							'revenueBaseApi',
-							options,
+					const options: IHttpRequestOptions = {
+						method: 'POST',
+						url: `${BASE_URL}/v2/contact/company/preview`,
+						headers: { 'Content-Type': 'application/json' },
+						body,
+						json: true,
+					};
+					const response = (await this.helpers.httpRequestWithAuthentication.call(
+						this,
+						'revenueBaseApi',
+						options,
+					)) as IDataObject;
+					if (!Array.isArray(response?.rows)) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'RevenueBase returned an unexpected response without company rows',
+							{ itemIndex: i },
 						);
 					}
+					responseData = { companies: response.rows };
 				}
 
 				// ── User ───────────────────────────────────────────────────

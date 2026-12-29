@@ -14,6 +14,7 @@ nodes/RevenueBase/
 ├── EmailDescription.ts       # Email Verification resource UI properties
 ├── EmailBatchDescription.ts  # Email Batch Job resource UI properties
 ├── CompanyDescription.ts     # Company resource UI properties
+├── CompanySearch.ts          # Company Preview request filters and country names
 ├── UserDescription.ts        # User resource UI properties
 ├── RevenueBase.node.json     # Codex — categories and doc links
 └── RevenueBase.svg           # Brand icon (real logo, also copied to credentials/)
@@ -39,8 +40,8 @@ credentials/
 | Email Batch Job | Get Many | GET | `/v2/jobs` |
 | Email Batch Job | Download | GET | `/v2/jobs/{process_id}/download` |
 | Email Batch Job | Cancel | POST | `/v2/jobs/{process_id}/cancel` |
-| Company | Resolve | POST | `/v2/organization/resolve` |
-| Company | Discover | POST | `/v2/organization/discover` |
+| Company | Resolve | POST | `/v2/contact/company/preview` (filter: `COMPANY_NAME_ORG`) |
+| Company | Discover | POST | `/v2/contact/company/preview` (filter: semantic, `includeScores`) |
 | User | Get Credits | GET | `/v2/account/balance` |
 | User | Rotate API Key | POST | `/v2/account/api-keys/rotate` |
 
@@ -48,6 +49,7 @@ credentials/
 
 ```bash
 npm run build      # compile TypeScript → dist/
+npm test           # run the tests against dist/ (build first)
 npm run lint       # must pass with zero errors before any publish
 npm run dev        # start local n8n at localhost:5678 with hot reload
 npm run release    # lint + build + version bump + publish (preferred publish method)
@@ -76,7 +78,7 @@ After any change: rebuild, then hard-refresh the browser (`Cmd+Shift+R`) to clea
 
 - **Don't use `requestDefaults`** — this node is programmatic. Adding `requestDefaults` would switch n8n to declarative routing and break the `execute()` method.
 - **Multipart upload** builds raw `Buffer.concat` with a boundary string — no `form-data` package. The form field name must be `requested_file` (not `file`).
-- **Company Discover** endpoint is `/v2/organization/discover` (not `/discovery`) — easy to mistype from the old v1 path.
+- **Company Resolve/Discover** both use `/v2/contact/company/preview`. The old `/v2/organization/*` paths return 404. The filters live in `CompanySearch.ts`.
 - **Batch status/download** use GET with `process_id` as a path parameter. Cancel uses POST with path param (no body).
 - **Icon cache:** n8n and the browser both cache icons. After an icon change, hard-refresh the browser.
 - **SVG icon** lives at `nodes/RevenueBase/RevenueBase.svg` and must also be present in `credentials/RevenueBase.svg`. Both are included in the build via static file copy.
